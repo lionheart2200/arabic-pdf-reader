@@ -114,6 +114,8 @@
       max-height: calc(100dvh - 96px);
       width: auto;
       height: auto;
+      letter-spacing: normal;
+      word-spacing: normal;
     }
     .spine-shadow {
       width: 10px;
@@ -174,6 +176,8 @@
     import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+
+    const PDFJS_BASE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/";
 
     const pdfInput = document.getElementById("pdfInput");
     const tocToggle = document.getElementById("tocToggle");
@@ -328,7 +332,15 @@
       if (!file) return;
       const buf = await file.arrayBuffer();
       docKey = `${file.name}_${file.size}`;
-      pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+      const loadingTask = pdfjsLib.getDocument({
+        data: buf,
+        useSystemFonts: false,
+        disableFontFace: false,
+        cMapUrl: `${PDFJS_BASE}cmaps/`,
+        cMapPacked: true,
+        standardFontDataUrl: `${PDFJS_BASE}standard_fonts/`
+      });
+      pdfDoc = await loadingTask.promise;
       jumpInput.disabled = false;
       const saved = Number(localStorage.getItem(`rtl_pdf_page_${docKey}`) || "1");
       currentPage = Math.min(Math.max(1, saved), pdfDoc.numPages);
