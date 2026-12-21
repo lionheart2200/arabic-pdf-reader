@@ -6,6 +6,7 @@ uniform vec2 uSize;   // عرض الورقة وارتفاعها
 uniform vec2 uN;      // اتجاه الطي
 uniform float uC;     // موضع خط الطي على محور x
 uniform float uR;     // نصف قطر الأسطوانة
+uniform float uM;     // 1 تقليب نحو اليمين، -1 معكوس نحو اليسار
 const float PI = 3.14159265;
 float dist(vec2 p){ return -dot(p - vec2(uC, uSize.y*.5), uN); }`;
 const VS = `${COMMON}
@@ -18,6 +19,7 @@ void main(){
     if(d < PI*uR){ q = foot - uN*uR*sin(d/uR); z = uR*(1.-cos(d/uR)); }
     else { q = foot + uN*(d-PI*uR); z = 2.*uR; }
   }
+  q.x *= uM;
   vec2 s = (q + uOrg)/uView*2.-1.;
   gl_Position = vec4(s.x, -s.y, -z/uView.x, 1.);
 }`;
@@ -26,6 +28,7 @@ varying vec2 vP; uniform sampler2D uF, uB; uniform float uBlank; uniform vec3 uP
 void main(){
   float d = dist(vP), a = clamp(d/max(uR,.001), 0., PI);
   vec2 t = vec2(vP.x/uSize.x+1., vP.y/uSize.y);
+  if(uM < 0.) t.x = 1.-t.x;
   vec3 c;
   if(a < PI*.5){ c = texture2D(uF, t).rgb * (1.-.42*pow(sin(a),2.)); }
   else {
@@ -40,7 +43,7 @@ const SFS = `${COMMON}
 uniform vec2 uView, uOrg; uniform float uDpr, uPower, uSingle;
 float box(vec2 p){ vec2 c=vec2(-uSize.x*.5,uSize.y*.5); vec2 d=abs(p-c)-uSize*.5; return length(max(d,0.))+min(max(d.x,d.y),0.); }
 void main(){
-  vec2 f = gl_FragCoord.xy/uDpr; vec2 p = vec2(f.x, uView.y-f.y) - uOrg;
+  vec2 f = gl_FragCoord.xy/uDpr; vec2 p = vec2(f.x, uView.y-f.y) - uOrg; p.x *= uM;
   if(p.y<0.||p.y>uSize.y||p.x<-uSize.x||p.x>uSize.x*(1.-uSingle)) discard;
   float s = -dist(p), a = 0.;
   float o = -s - uR;                          // ظل على الصفحة المكشوفة يسار الطية
@@ -114,7 +117,7 @@ export class Curl {
   // t: من 0 (يسارًا) إلى 1 (يمينًا) ، tilt: ميل الطية حسب موضع الإصبع
   draw(o) {
     if (!this.ok) return;
-    const gl = this.gl, { w, h, x, y, t, tilt, front, back, single, paper } = o;
+    const gl = this.gl, { w, h, x, y, t, tilt, front, back, single, paper, mirror } = o;
     const r = Math.max(.01, w * .11 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), .6));
     const c = ((2 * t - 2) * w + Math.PI * r) / 2;
     const lim = Math.atan(2 * Math.max(0, -c) / h) * .9;
@@ -125,7 +128,7 @@ export class Curl {
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const set = ({ p, u }) => {
       gl.useProgram(p);
-      gl.uniform2f(u.uSize, w, h); gl.uniform2f(u.uN, ...n); gl.uniform1f(u.uC, c); gl.uniform1f(u.uR, r);
+      gl.uniform2f(u.uSize, w, h); gl.uniform2f(u.uN, ...n); gl.uniform1f(u.uC, c); gl.uniform1f(u.uR, r); gl.uniform1f(u.uM, mirror ? -1 : 1);
       gl.uniform2f(u.uView, this.vw, this.vh); gl.uniform2f(u.uOrg, x, y);
       return u;
     };

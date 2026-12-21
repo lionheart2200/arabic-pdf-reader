@@ -9,7 +9,7 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg><use href="#i-${n}"/></svg>`; return t.content.firstChild; };
 
 // ---------- الإعدادات ----------
-const DEF = { theme: 'white', motion: 'curl', layout: 'auto', invert: false, pen: { mode: 'hl', hl: '#ffe14d', pen: '#d6283b', width: 2 } };
+const DEF = { theme: 'white', motion: 'curl', layout: 'auto', invert: true, pen: { mode: 'hl', hl: '#ffe14d', pen: '#d6283b', width: 2 } };
 let cfg = DEF;
 try { cfg = { ...DEF, ...JSON.parse(localStorage.getItem('reader-settings') || '{}') }; } catch {}
 const saveCfg = () => { try { localStorage.setItem('reader-settings', JSON.stringify(cfg)); } catch {} };
@@ -293,7 +293,7 @@ $('penDone').onclick = () => { penMode(null); $('reader').classList.remove('clea
 // ---------- إعدادات العرض ----------
 function drawSet() {
   document.querySelectorAll('[data-set]').forEach(g => [...g.children].forEach(b => b.classList.toggle('on', b.value === String(cfg[g.dataset.set]))));
-  $('swipeHint').textContent = cfg.invert ? 'تسحب إصبعك نحو اليسار' : 'كما تقلب كتابًا عربيًا بيدك';
+  $('swipeHint').textContent = cfg.invert ? 'اسحب نحو اليسار للصفحة التالية' : 'اسحب نحو اليمين للصفحة التالية';
   $('cover').checked = !!book?.cover;
 }
 $('bSet').onclick = () => { drawSet(); $('dSet').showModal(); };

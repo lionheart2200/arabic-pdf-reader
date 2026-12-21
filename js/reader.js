@@ -18,7 +18,7 @@ export class Reader {
     this.live = el.querySelector('.live');
     this.glc = el.querySelector('.curl');
     this.curl = new Curl(this.glc);
-    this.opt = { theme: 'white', motion: 'curl', layout: 'auto', invert: false };
+    this.opt = { theme: 'white', motion: 'curl', layout: 'auto', invert: true };
     this.tool = { mode: null, color: '#d6283b', width: 2 };
     this.reset();
     this.bind();
@@ -212,7 +212,9 @@ export class Reader {
   sheet(a, b) { // الورقة الفاصلة بين فردتين متتاليتين
     const A = this.pagesOf(a), B = this.pagesOf(b);
     if (!A.length || !B.length) return null;
-    return { front: A[1], back: this.double ? B[0] : null };
+    if (!this.double) return { front: A[1], back: null, under: [null, B[1]] };
+    // invert: الورقة اليمنى تُرفع وتنقلب إلى اليسار. وإلا فاليسرى تنقلب إلى اليمين
+    return this.opt.invert ? { front: A[0], back: B[1], under: [B[0], A[1]] } : { front: A[1], back: B[0], under: [A[0], B[1]] };
   }
   step(dir) { // 1 = التالي
     if (!this.doc) return;
@@ -225,15 +227,15 @@ export class Reader {
     if (to < 0 || to >= this.count) return false;
     if (this.z.s !== 1) this.setZoom(1, 0, 0);
     const a = Math.min(this.cur, to), b = a + 1;
+    const s = this.sheet(a, b), whole = s.front && (!this.double || s.back); // وجه ناقص (غلاف أو آخر صفحة): انزلاق
     const mode = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'none'
-      : this.opt.motion === 'curl' && this.curl.ok ? 'curl' : 'slide';
+      : this.opt.motion === 'curl' && this.curl.ok && whole ? 'curl' : 'slide';
     const f = this.flip = { dir, to, mode, prog: 0, tilt: -(fy / this.H - .5) * .6 };
     const [L0, L1] = this.layers;
     if (mode === 'curl') {
-      const A = this.pagesOf(a), B = this.pagesOf(b), s = this.sheet(a, b);
-      this.fill(L0, this.double ? [A[0], B[1]] : [null, B[1]]);
+      this.fill(L0, s.under);
       f.front = this.entry(s.front); f.back = s.back && this.entry(s.back);
-      f.r = this.rect(s.front, 'left');
+      f.r = this.rect(s.front, this.opt.invert ? 'right' : 'left'); f.m = this.opt.invert;
       this.drawFlip();
       this.glc.style.visibility = 'visible';
     } else { this.fill(L1, this.pagesOf(to)); L1.el.classList.toggle('dbl', !!this.double); this.drawFlip(); }
@@ -243,7 +245,7 @@ export class Reader {
     const f = this.flip; if (!f) return;
     if (f.mode === 'curl') {
       const t = f.dir > 0 ? f.prog : 1 - f.prog;
-      this.curl.draw({ ...f.r, x: f.r.x + f.r.w, t, tilt: f.tilt, single: !this.double, paper: THEMES[this.opt.theme].paper,
+      this.curl.draw({ ...f.r, x: f.m ? f.r.x : f.r.x + f.r.w, mirror: f.m, t, tilt: f.tilt, single: !this.double, paper: THEMES[this.opt.theme].paper,
         front: { src: f.front.view, ver: f.front.ver }, back: f.back && { src: f.back.view, ver: f.back.ver } });
     } else if (f.mode === 'slide') {
       const s = (this.opt.invert ? -1 : 1) * f.dir, w = this.W + 16;
