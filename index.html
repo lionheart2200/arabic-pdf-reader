@@ -1,50 +1,112 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101522">
-  <meta name="description" content="قارئ PDF عربي بصفحتين واتجاه قراءة من اليمين إلى اليسار">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <title>قارئ PDF العربي</title>
-  <link rel="stylesheet" href="./style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#10312d">
+<meta name="description" content="قارئ PDF عربي بصفحتين متقابلتين وتقليب من اليمين إلى اليسار، يعمل دون إنترنت">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>قارئ PDF العربي</title>
+<link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-  <header class="toolbar" id="toolbar">
-    <div class="brand"><span class="brand-mark">PDF</span><span>قارئ PDF</span></div>
-    <div class="actions">
-      <label class="tool-btn" for="fileInput">فتح ملف</label>
-      <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
-      <button class="tool-btn" id="prevBtn" disabled aria-label="الصفحات السابقة">→ السابق</button>
-      <span class="page-status" id="pageStatus">لا يوجد ملف</span>
-      <button class="tool-btn" id="nextBtn" disabled aria-label="الصفحات التالية">التالي ←</button>
-      <button class="tool-btn icon-btn" id="zoomOut" disabled aria-label="تصغير">−</button>
-      <button class="tool-btn icon-btn" id="zoomIn" disabled aria-label="تكبير">+</button>
-      <button class="tool-btn" id="fullscreenBtn">ملء الشاشة</button>
-    </div>
+<svg hidden><defs>
+<g id="i-back"><path d="M9 5l7 7-7 7"/></g>
+<g id="i-list"><path d="M4 6h16M4 12h16M4 18h10"/></g>
+<g id="i-search"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g>
+<g id="i-mark"><path d="M7 4h10v16l-5-4-5 4z"/></g>
+<g id="i-pen"><path d="M4 20l1-4L16 5l3 3L8 19z"/></g>
+<g id="i-hl"><path d="M9 14l7-9 4 3-7 9zM9 14l4 3-2 2H6zM4 21h16"/></g>
+<g id="i-erase"><path d="M8 19l-4-4 9-9 6 6-7 7zM8 19h12M9 10l6 6"/></g>
+<g id="i-undo"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-4"/></g>
+<g id="i-set"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></g>
+<g id="i-plus"><path d="M12 5v14M5 12h14"/></g>
+<g id="i-x"><path d="M6 6l12 12M18 6L6 18"/></g>
+<g id="i-more"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3"/></g>
+<g id="i-full"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></g>
+</defs></svg>
+
+<main id="library">
+  <header class="lib-head">
+    <h1>مكتبتي</h1>
+    <button id="install" class="ghost" hidden>تثبيت على الهاتف</button>
+    <button id="add" class="primary"><svg><use href="#i-plus"/></svg>إضافة كتاب</button>
   </header>
+  <section id="empty" hidden>
+    <div class="spine" aria-hidden="true"><i></i><i></i></div>
+    <h2>افتح أول كتاب</h2>
+    <p>اختر ملف PDF من هاتفك، وسيبقى محفوظًا هنا ويفتح دون إنترنت على آخر صفحة وصلت إليها.</p>
+    <button class="primary" id="add2"><svg><use href="#i-plus"/></svg>اختيار ملف PDF</button>
+  </section>
+  <div id="shelf"></div>
+  <footer id="foot"></footer>
+</main>
 
-  <main id="reader" class="reader">
-    <section id="emptyState" class="empty-state">
-      <div class="book-icon">▤</div>
-      <h1>اقرأ ملفاتك كما صُممت</h1>
-      <p>صفحتان كاملتان، والصفحة الأولى دائماً على اليمين.</p>
-      <label class="open-large" for="fileInput">اختر ملف PDF</label>
-      <small>يدعم ملفات PDF العربية دون إعادة تنسيق النص أو تغيير الخطوط.</small>
-    </section>
-    <div id="spread" class="spread" hidden>
-      <div class="page-slot" id="leftSlot"><canvas id="leftCanvas"></canvas></div>
-      <div class="gutter" aria-hidden="true"></div>
-      <div class="page-slot" id="rightSlot"><canvas id="rightCanvas"></canvas></div>
-    </div>
-    <div id="loading" class="loading" hidden>جارٍ تجهيز الصفحات…</div>
-    <div id="error" class="error" hidden></div>
-  </main>
+<section id="reader" hidden>
+  <div id="view" aria-label="صفحات الكتاب">
+    <div class="stage"><div class="layer"></div><div class="layer"></div></div>
+    <canvas class="curl"></canvas>
+    <canvas class="live"></canvas>
+  </div>
+  <div class="bar top">
+    <button id="back" aria-label="رجوع إلى المكتبة"><svg><use href="#i-back"/></svg></button>
+    <b id="title"></b>
+    <button id="bSearch" aria-label="بحث"><svg><use href="#i-search"/></svg></button>
+    <button id="bMark" aria-label="علامة مرجعية"><svg><use href="#i-mark"/></svg></button>
+    <button id="bPen" aria-label="القلم والتظليل"><svg><use href="#i-pen"/></svg></button>
+    <button id="bToc" aria-label="الفهرس والعلامات"><svg><use href="#i-list"/></svg></button>
+    <button id="bSet" aria-label="إعدادات العرض"><svg><use href="#i-set"/></svg></button>
+  </div>
+  <div class="bar bottom">
+    <button id="num" aria-label="الانتقال إلى صفحة"></button>
+    <input id="seek" type="range" min="1" step="1" dir="rtl" aria-label="موضع القراءة">
+    <button id="bFull" aria-label="ملء الشاشة"><svg><use href="#i-full"/></svg></button>
+  </div>
+  <div class="bar tools" id="tools" hidden>
+    <button data-mode="hl" aria-label="تظليل"><svg><use href="#i-hl"/></svg></button>
+    <button data-mode="pen" aria-label="قلم"><svg><use href="#i-pen"/></svg></button>
+    <button data-mode="erase" aria-label="ممحاة"><svg><use href="#i-erase"/></svg></button>
+    <span class="sep"></span>
+    <span id="colors"></span>
+    <button id="width" aria-label="سماكة الخط"><i></i></button>
+    <span class="sep"></span>
+    <button id="undo" aria-label="تراجع"><svg><use href="#i-undo"/></svg></button>
+    <button id="penDone" class="done">تم</button>
+  </div>
+  <div class="bar found" id="found" hidden>
+    <button id="hPrev">السابقة</button><span id="hNum"></span><button id="hNext">التالية</button>
+    <button id="hClose" aria-label="إنهاء البحث"><svg><use href="#i-x"/></svg></button>
+  </div>
+</section>
 
-  <footer class="hint" id="hint">اسحب إلى اليسار للتقدم، وإلى اليمين للرجوع</footer>
+<dialog id="dToc" class="side">
+  <div class="tabs" role="tablist"><button data-tab="toc">الفهرس</button><button data-tab="marks">العلامات</button><button data-tab="thumbs">الصفحات</button><button class="x" data-close aria-label="إغلاق"><svg><use href="#i-x"/></svg></button></div>
+  <div class="body" id="tabBody"></div>
+</dialog>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="./app.js"></script>
+<dialog id="dSearch" class="side">
+  <form class="tabs" id="sForm"><input id="q" type="search" placeholder="ابحث في الكتاب" enterkeyhint="search" autocomplete="off"><button class="x" type="button" data-close aria-label="إغلاق"><svg><use href="#i-x"/></svg></button></form>
+  <p id="sInfo" class="note"></p>
+  <div class="body" id="sList"></div>
+</dialog>
+
+<dialog id="dSet" class="sheet">
+  <div class="row"><span>لون الورق</span><div class="seg" data-set="theme"><button value="white">أبيض</button><button value="sepia">ورقي</button><button value="night">ليلي</button></div></div>
+  <div class="row"><span>حركة التقليب</span><div class="seg" data-set="motion"><button value="curl">ورقة حقيقية</button><button value="slide">انزلاق</button></div></div>
+  <div class="row"><span>عدد الصفحات</span><div class="seg" data-set="layout"><button value="auto">تلقائي</button><button value="double">صفحتان</button><button value="single">صفحة</button></div></div>
+  <div class="row"><span>الصفحة التالية<small id="swipeHint"></small></span><div class="seg" data-set="invert"><button value="false">سحب لليمين</button><button value="true">سحب لليسار</button></div></div>
+  <label class="row"><span>الغلاف منفرد<small>لهذا الكتاب، إذا لم تتقابل الصفحتان كما في المطبوع</small></span><input type="checkbox" id="cover" class="switch"></label>
+</dialog>
+
+<dialog id="dAsk" class="sheet"><form method="dialog"><h3 id="aT"></h3><p id="aP" class="note"></p><input id="aI"><div class="acts"><button type="button" class="ghost" data-close>إلغاء</button><button class="primary" value="ok" id="aOk"></button></div></form></dialog>
+
+<dialog id="dBook" class="sheet"><h3 id="bT"></h3><button class="item" id="bRename">تغيير الاسم</button><button class="item danger" id="bDel">حذف من المكتبة</button></dialog>
+
+<div id="busy" hidden><b></b><i><u></u></i></div>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+<script type="module" src="./js/app.js"></script>
 </body>
 </html>
