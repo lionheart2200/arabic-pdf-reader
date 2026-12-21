@@ -34,7 +34,7 @@ function showError(message) {
 }
 async function renderOne(pageNumber, canvas, slot, token) {
   const ctx = canvas.getContext("2d", { alpha: false });
-  if (pageNumber > pdf.numPages) {
+  if (pageNumber < 1 || pageNumber > pdf.numPages) {
     canvas.width = canvas.height = 1;
     canvas.style.visibility = "hidden";
     return;
@@ -78,8 +78,9 @@ async function renderSpread() {
 }
 async function openFile(file) {
   if (!file) return;
-  if (file.type && file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-    showError("يرجى اختيار ملف PDF.");
+
+  if (!pdfjsLib) {
+    showError("محرك PDF.js لم يتم تحميله. تحقق من الإنترنت.");
     return;
   }
   loading.hidden = false;
