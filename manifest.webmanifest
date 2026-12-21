@@ -1,0 +1,16 @@
+{
+  "name": "قارئ PDF العربي",
+  "short_name": "قارئ PDF",
+  "description": "قارئ PDF بصفحتين واتجاه عربي",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101522",
+  "theme_color": "#101522",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
