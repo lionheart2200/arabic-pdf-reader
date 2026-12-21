@@ -1,4 +1,4 @@
-const CACHE = "arabic-pdf-reader-v1";
+const CACHE = "arabic-pdf-reader-v3";
 const APP_FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_FILES)));
