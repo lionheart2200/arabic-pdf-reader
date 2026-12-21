@@ -43,3 +43,6 @@ body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);pad
 :fullscreen .toolbar{display:none}
 :fullscreen .hint{display:none}
 :fullscreen .reader{padding:3px}
+[hidden] {
+    display: none !important;
+}
